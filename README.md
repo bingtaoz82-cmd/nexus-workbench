@@ -10,56 +10,45 @@ V2 视觉语言是一次彻底换肤：中控图标导航轨、HUD 切角面板�
 
 ## 立即使用
 
-服务已在当前电脑启动：
+**永久访问（任何网络）**：<https://bingtaoz82-cmd.github.io/nexus-workbench/>  
+**源码仓库**：<https://github.com/bingtaoz82-cmd/nexus-workbench>
 
-| 设备 | 地址 |
-| --- | --- |
-| 电脑浏览器 | <http://127.0.0.1:4173/> |
-| 手机（同一 Wi-Fi） | <http://192.168.1.139:4173/> |
-| 任何网络（公网 HTTPS） | <https://drawn-cricket-treasurer-operating.trycloudflare.com/> |
+![永久入口二维码](screenshots/permanent-qr.png)
 
-> 局域网 IP 可能随网络变化。最稳妥的方式是在电脑端点击右上角的 **手机访问**，页面会自动读取当前 IP 并生成二维码，手机扫码即可。当前电脑的防火墙处于关闭状态，手机与电脑连接同一 Wi-Fi 后即可访问。
+手机扫码或直接打开即可。添加到主屏幕后可以像 App 一样使用。GitHub Pages 提供 HTTPS 与 Service Worker，电脑关机后也能访问；你的任务、便签和专注记录仍然只保存在当前浏览器里。
 
-重启或换端口：
+### 本地运行（可选）
+
+要在本机继续开发或做局域网演示：
 
 ```bash
 ./start.sh                 # 默认 0.0.0.0:4173
 PORT=8080 ./start.sh       # 自定义端口
 ```
 
-只需要 Python 3.9+，无需安装依赖。
+打开 <http://127.0.0.1:4173/>。手机与电脑在同一 Wi-Fi 时，在电脑端点击右上角 **手机访问**，页面会自动读取当前局域网 IP 并生成二维码。只需要 Python 3.9+，无需安装依赖。
 
-### 公网远程访问
+### 临时隧道工具（可选）
 
-当前公网地址是一个 **Cloudflare Quick Tunnel（临时 HTTPS 隧道）**，不依赖手机和电脑处在同一个 Wi-Fi：
+`remote.sh` 可以把本地版本临时映射到一个公网 HTTPS 地址，方便在没有永久托管时分享草稿：
 
 ```bash
 ./remote.sh start      # 启动本地服务 + 公网隧道，并打印公网地址
 ./remote.sh status     # 查看本地服务与公网隧道状态
 ./remote.sh url        # 只输出当前公网地址
 ./remote.sh stop       # 只停止公网隧道，局域网访问保持
-./remote.sh stop-all   # 公网隧道和本地服务一起停止
 ```
 
 首次执行会从 Cloudflare 官方 GitHub Release 下载 `cloudflared` 客户端到 `.runtime/bin/`（随包不携带该二进制）。
 
-![公网手机访问二维码](screenshots/public-remote-connect.png)
-
-需要知道的几点：
-
-- **临时性**：Quick Tunnel 无需账号，但 Cloudflare 不保证可用性；电脑保持开机、联网且隧道进程存活时，当前地址才可用。电脑睡眠、断网或重启可能导致地址失效：先运行 `./remote.sh status` 检查；若隧道已停止，再运行 `./remote.sh start`（会得到一个新地址），页面里的二维码会自动跟随当前地址。
-- **HTTPS 与 PWA**：通过公网 HTTPS 访问时，Service Worker 和离线缓存会正常启用，也可以「添加到主屏幕」。
-- **数据不会跨地址自动迁移**：浏览器按“协议 + 域名 + 端口”隔离本地数据。之前在 `localhost` 或局域网地址里记录的任务/便签，需要先在「设置与数据 → 导出备份」导出，再到公网地址里「导入备份」。新地址首次打开会显示示例数据。
-- **访客隔离**：公网服务器只提供应用静态文件，不保存任何人的任务、便签或专注记录。每个人打开公网地址，看到的都是自己浏览器里的本地数据；你已有的个人内容不会因为公网地址而出现在别人的浏览器里。
-- **访问控制**：应用没有登录验证，请把公网链接当作私人链接分享。服务端已启用静态文件白名单与 CSP 安全头，README、源码、源码包、运行日志等不会通过公网地址暴露；`/api/info` 对公网请求也不会返回局域网 IP。
-- 如果你需要**永久固定域名**，请继续看下面的静态托管部署，或使用你自己的 Cloudflare 账号创建 named tunnel。
+这是临时地址，依赖本机开机联网，Cloudflare 不保证可用性；需要长期访问时请使用上面的 GitHub Pages 永久入口。
 
 ### 手机使用
 
-1. 手机与电脑连接同一个 Wi-Fi（当前电脑地址为 `192.168.1.139`）。
-2. 打开上面的手机地址，或在电脑端点击「手机访问」后扫描二维码。
-3. 在手机浏览器菜单中选择「添加到主屏幕」，之后可以从桌面图标直接打开。
-4. 不在同一 Wi-Fi 时，直接打开上面的公网 HTTPS 地址，或在「手机访问」面板里扫描当前公网地址的二维码。
+1. 打开永久地址 <https://bingtaoz82-cmd.github.io/nexus-workbench/>，或扫描上方二维码。
+2. 在手机浏览器菜单中选择「添加到主屏幕」，之后可以从桌面图标直接打开。
+3. 本地开发时，手机与电脑连接同一个 Wi-Fi，打开 `http://<电脑局域网IP>:4173/`，或在电脑端「手机访问」面板扫码。
+4. 浏览器按“协议 + 域名 + 端口”隔离本地数据：之前在局域网地址或临时隧道里记录的内容，需要先「导出备份」，再到永久地址「导入备份」。
 
 ![移动端](screenshots/mobile-home.png)
 
@@ -89,7 +78,7 @@ PORT=8080 ./start.sh       # 自定义端口
 
 <p>
   <img src="screenshots/mobile-settings.png" width="300" alt="移动端设置抽屉" />
-  <img src="screenshots/mobile-connect.png" width="300" alt="手机访问二维码" />
+  <img src="screenshots/permanent-remote-connect.png" width="300" alt="公网手机访问二维码" />
 </p>
 
 ## 数据与隐私
@@ -98,18 +87,18 @@ PORT=8080 ./start.sh       # 自定义端口
 - 应用不上传个人数据、不需要登录、没有云端同步；无论通过局域网还是公网地址访问，任务、便签和专注记录都只写进当前浏览器。
 - 不同设备/不同浏览器之间的数据互不相通；换设备前在「设置与数据」中 **导出备份**，再到新设备 **导入备份**。
 - 浏览器清理站点数据或使用无痕模式会导致数据丢失，建议定期导出备份。
-- 公网地址没有登录验证，请把它当作私人链接；服务器不保存你的个人内容，但任何拿到链接的人都可以使用这套工具。
-- 服务端只开放应用所需的静态文件和资产目录，并启用 `Content-Security-Policy`、`X-Frame-Options: DENY`、`X-Content-Type-Options: nosniff` 等安全头；源码、README、源码包、运行日志与隐藏文件均返回 404。
+- 公开链接没有登录验证，可以把它当作公开链接分享；服务器不保存个人内容，但任何拿到链接的人都可以使用这套工具，各人只能看到自己浏览器里的本地数据。
+- 本地服务（以及 `remote.sh` 建立的临时隧道）只开放应用所需的静态文件和资产目录，并启用 `Content-Security-Policy`、`X-Frame-Options: DENY`、`X-Content-Type-Options: nosniff` 等安全头；源码、README、源码包、运行日志与隐藏文件均返回 404。GitHub Pages 上仓库本身是公开的开源仓库，README 和源码可公开查看，但仓库不包含密码、OAuth token、运行日志或你的任务/便签数据。
 - 服务不会收集或写入任何个人数据，只按请求返回文件。
 
-## 永久部署（可选）
+## 部署与更新
 
-如果不想依赖临时隧道和这台电脑，整个目录就是完整站点，可以直接拖到 Cloudflare Pages、Vercel、Netlify、GitHub Pages 等任意静态托管平台，无需构建命令。
+当前永久站点由 **GitHub Pages** 提供：<https://bingtaoz82-cmd.github.io/nexus-workbench/>，源码仓库的 `main` 分支根目录即发布源，推送新提交后会自动重新构建。
 
-- 部署到 HTTPS 后，`http://` 局域网访问限制不存在，手机可以在任意网络下打开。
-- HTTPS 下 Service Worker 会自动启用，页面与核心资源可离线访问。
-- 静态托管一般没有 `/api/info`，此时「手机访问」会回退为当前站点地址，二维码依然可用。
-- 若部署在 GitHub Pages 的子路径下，页面内的相对路径、Manifest 和 Service Worker 都能正常工作；「手机访问」也会使用当前子路径。
+- HTTPS 下 Service Worker 自动启用，页面与核心资源可离线访问，支持添加到主屏幕。
+- 页面使用相对路径，部署在 GitHub Pages 子路径下也能正常加载资源，Manifest 和 Service Worker 的作用域都在 `/nexus-workbench/`。
+- 「手机访问」在公网站点会使用当前页面地址生成二维码，不再依赖局域网 IP。
+- 整个目录也可以直接部署到 Cloudflare Pages、Vercel、Netlify 等任意静态托管平台，无需构建命令。
 
 ## 键盘快捷键
 
@@ -127,6 +116,7 @@ PORT=8080 ./start.sh       # 自定义端口
 ├── server.py                   # 零依赖本地服务 + /api/info 局域网地址
 ├── start.sh                    # 启动脚本
 ├── remote.sh                   # 一键公网 HTTPS 临时隧道（Cloudflare Quick Tunnel）
+├── .nojekyll                   # 让 GitHub Pages 原样发布静态文件
 ├── manifest.webmanifest        # PWA 应用清单
 ├── sw.js                       # Service Worker 离线缓存
 ├── assets/
@@ -144,6 +134,7 @@ PORT=8080 ./start.sh       # 自定义端口
 - Playwright 端到端测试 15 项全部通过：任务、日程、便签、快捷入口、设置、计时器、导入导出、清空/恢复、移动端底部抽屉与可访问名称检查。
 - 桌面与移动端响应式检查：320 / 390 / 768 / 1024 / 1200 / 1280 / 1440 / 1920 宽度下无横向溢出。
 - Service Worker 离线测试通过（localhost）：在断网状态下刷新后，页面、字体与样式仍可加载。
+- GitHub Pages 永久部署验证通过：主页面与资源返回 200、手机访问面板二维码指向永久地址、Service Worker 在 `/nexus-workbench/` 作用域接管，断网刷新正常。
 - 公网 HTTPS 隧道验证通过：外部网络可访问、手机访问面板生成公网二维码、Service Worker 在公网源成功接管，且源码/文档/日志路径返回 404。
 - 浏览器控制台无应用错误。
 
